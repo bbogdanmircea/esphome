@@ -1,7 +1,10 @@
 esphome:
   name: livingroom
-  platform: ESP32
+
+esp32:    
   board: esp32dev
+  framework: 
+    type: arduino
 
 wifi:
   ssid: !secret wifi_ssid
@@ -11,8 +14,8 @@ wifi:
   power_save_mode: none
   # Optional manual IP
   manual_ip:
-    static_ip: 192.168.0.106
-    gateway: 192.168.0.1
+    static_ip: 192.168.2.106
+    gateway: 192.168.2.1
     subnet: 255.255.255.0
     dns1: 10.10.10.1
     dns2: 1.1.1.1
@@ -29,7 +32,8 @@ logger:
 
 # Enable Home Assistant API
 api:
-  password: !secret HA_API_pwd
+  encryption:
+    key: !secret api_encryption_key
 
 # Example configuration entry
 #mqtt:
@@ -53,9 +57,13 @@ sensor:
     model: DHT22
     pin: GPIO13
     temperature:
-      name: "Living Room Temperature"
+      name: Living Room Temperature
+      filters:
+        - exponential_moving_average:
     humidity:
-      name: "Living Room Humidity"
+      name: Living Room Humidity
+      filters:
+        - exponential_moving_average:
     update_interval: 10s
     
 #  - platform: adc

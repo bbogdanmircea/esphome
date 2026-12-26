@@ -1,7 +1,10 @@
 esphome:
   name: co2_sensor
-  platform: ESP32
+
+esp32:
   board: esp32dev
+  framework: 
+    type: arduino
 
 wifi:
   ssid: !secret wifi_ssid
@@ -11,8 +14,8 @@ wifi:
   power_save_mode: none
   # Optional manual IP
   manual_ip:
-    static_ip: 192.168.0.109
-    gateway: 192.168.0.1
+    static_ip: 192.168.2.109
+    gateway: 192.168.2.1
     subnet: 255.255.255.0
     dns1: 10.10.10.1
     dns2: 1.1.1.1
@@ -29,7 +32,8 @@ logger:
   
 # Enable Home Assistant API
 api:
-  password: !secret HA_API_pwd
+  encryption:
+    key: !secret api_encryption_key
 
 # Example configuration entry
 #mqtt:
@@ -50,11 +54,11 @@ ota:
 
 # Example minimal configuration entry TTGO T Display
 # We can still control the backlight independently
-switch:
-  - platform: gpio
-    pin: GPIO4
-    name: "Backlight"
-    id: backlight
+#switch:
+#  - platform: gpio
+#    pin: GPIO4
+#    name: "Backlight"
+#    id: backlight
 
 #image:
 #  - file: "image.png"
@@ -114,6 +118,7 @@ font:
 
 display:
   - platform: st7789v
+    model: TTGO_TDISPLAY_135X240
     backlight_pin: GPIO4
     cs_pin: GPIO5
     dc_pin: GPIO16
@@ -179,14 +184,15 @@ uart:
 
 sensor:
   - platform: mhz19
+    id: mhz19_sensor
     co2:
       name: "MH-Z19 CO2 Value"
       id: mhz19_co2_ppm
     temperature:
       name: "MH-Z19 Temperature"
     update_interval: 30s
-    automatic_baseline_calibration: true
-
+    automatic_baseline_calibration: false
+    
 #Wifi Signal
   - platform: wifi_signal
     name: "WiFi Signal Sensor"
@@ -200,7 +206,12 @@ sensor:
     attenuation: 11db
     filters:
       - multiply: 2
-      
+
+button:
+  - platform: template
+    name: "MH-Z19 Calibrate Zero"
+    on_press:
+      - mhz19.calibrate_zero: mhz19_sensor
 #  - platform: xiaomi_lywsd03mmc
 #    mac_address: "A4:C1:38:6F:55:D5"
 #    bindkey: "eef418daf699a0c188f3bfd17e4565d9"
