@@ -12,3 +12,7 @@
 co2_sensor
 livingroom
 dormitor_colt
+.device-builder.json
+.device-builder.json.lock
+.device-builder-preferences.json
+.device-builder-peer-link-key.bin
