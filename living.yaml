@@ -56,15 +56,17 @@ sensor:
   - platform: dht
     model: DHT22
     pin: GPIO13
+    update_interval: 30s
     temperature:
       name: Living Room Temperature
       filters:
         - exponential_moving_average:
+            send_every: 2
     humidity:
       name: Living Room Humidity
       filters:
         - exponential_moving_average:
-    update_interval: 10s
+            send_every: 2
     
 #  - platform: adc
 #    pin: 32
